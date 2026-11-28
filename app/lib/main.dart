@@ -6,13 +6,15 @@ void main() {
 }
 
 class DughryColors {
-  static const navy = Color(0xFF102B4E);
-  static const blue = Color(0xFF1D4777);
-  static const silver = Color(0xFFC4CCD5);
-  static const background = Color(0xFFF4F6F9);
-  static const text = Color(0xFF182536);
-  static const muted = Color(0xFF718096);
-  static const green = Color(0xFF16834A);
+  static const navy = Color(0xFF061426);
+  static const navyLight = Color(0xFF102B4E);
+  static const gold = Color(0xFFE7B63F);
+  static const goldLight = Color(0xFFFFD978);
+  static const silver = Color(0xFFE6E8EC);
+  static const background = Color(0xFF050D18);
+  static const text = Color(0xFFFFFFFF);
+  static const muted = Color(0xFFB9C1CD);
+  static const green = Color(0xFF35B978);
 }
 
 class DughryCategory {
@@ -130,38 +132,10 @@ class _DughryShellState extends State<DughryShell> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: IndexedStack(index: _tab, children: pages),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: DughryBottomBar(
           selectedIndex: _tab,
-          onDestinationSelected: (index) => setState(() => _tab = index),
-          backgroundColor: Colors.white,
-          indicatorColor: DughryColors.silver.withValues(alpha: .35),
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'الرئيسية',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.grid_view_rounded),
-              label: 'الأقسام',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              label: 'طلباتي',
-            ),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: _cart.isNotEmpty,
-                label: Text('${_cart.length}'),
-                child: const Icon(Icons.shopping_cart_outlined),
-              ),
-              label: 'السلة',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              label: 'حسابي',
-            ),
-          ],
+          cartCount: _cart.length,
+          onSelected: (index) => setState(() => _tab = index),
         ),
       ),
     );
@@ -182,179 +156,482 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 42, 18, 20),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [DughryColors.navy, DughryColors.blue],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Scaffold(
+      backgroundColor: DughryColors.background,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .13),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: DughryColors.silver),
-                      ),
-                      child: const Icon(Icons.hub_rounded, color: Colors.white, size: 28),
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('دوجري | DUGHRY',
-                            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                          Text('كل احتياجاتك في مكان واحد',
-                            style: TextStyle(color: DughryColors.silver, fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: onLocationTap,
-                      icon: const Icon(Icons.location_on_outlined, color: Colors.white),
-                      tooltip: 'اختيار منطقة التسوق',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                TextField(
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    hintText: 'بتدور على إيه؟',
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
+                Container(
+                  height: 226,
+                  padding: const EdgeInsets.fromLTRB(18, 44, 18, 54),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF061426), Color(0xFF102C50), Color(0xFF061426)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                InkWell(
-                  onTap: onLocationTap,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Row(
+                  child: Stack(
                     children: [
-                      const Icon(Icons.place_outlined, color: DughryColors.silver, size: 18),
-                      const SizedBox(width: 6),
-                      Text('منطقة التسوق: $governorate',
-                        style: const TextStyle(color: Colors.white, fontSize: 12)),
-                      const Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 18),
+                      const Positioned(
+                        left: -18,
+                        bottom: -18,
+                        child: Icon(Icons.account_balance_rounded,
+                          size: 142, color: Color(0x223F80B9)),
+                      ),
+                      const Positioned(
+                        right: -16,
+                        bottom: -12,
+                        child: Icon(Icons.landscape_rounded,
+                          size: 145, color: Color(0x334C6B8A)),
+                      ),
+                      Column(
+                        children: [
+                          Row(
+                            children: [
+                              _RoundHeaderButton(
+                                icon: Icons.person_rounded,
+                                onTap: () {},
+                              ),
+                              const Spacer(),
+                              const Column(
+                                children: [
+                                  Text('دوجري',
+                                    style: TextStyle(
+                                      color: DughryColors.gold,
+                                      fontSize: 37,
+                                      height: 1,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1,
+                                    )),
+                                  Text('DUGHRY',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 27,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 1.5,
+                                    )),
+                                ],
+                              ),
+                              const Spacer(),
+                              _RoundHeaderButton(
+                                icon: Icons.notifications_rounded,
+                                onTap: () {},
+                                notification: true,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 13),
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(width: 25, child: Divider(color: DughryColors.gold, thickness: 2)),
+                              SizedBox(width: 9),
+                              Text('كل احتياجاتك في مكان واحد',
+                                style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                              SizedBox(width: 9),
+                              SizedBox(width: 25, child: Divider(color: DughryColors.gold, thickness: 2)),
+                            ],
+                          ),
+                          const Spacer(),
+                          InkWell(
+                            onTap: onLocationTap,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.location_on, color: DughryColors.gold, size: 16),
+                                Text('منطقة التسوق: $governorate',
+                                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                                const Icon(Icons.keyboard_arrow_down, color: DughryColors.gold, size: 17),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-            child: Container(
-              height: 112,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFE7EBF0), Color(0xFFFFFFFF)],
-                ),
-                border: Border.all(color: DughryColors.silver),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.campaign_rounded, color: DughryColors.navy, size: 34),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('مساحة الإعلانات', style: TextStyle(fontWeight: FontWeight.w800, color: DughryColors.navy, fontSize: 16)),
-                        SizedBox(height: 5),
-                        Text('العروض والإعلانات هتظهر هنا', style: TextStyle(color: DughryColors.muted, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Row(
-              children: [
-                const Expanded(child: Text('الأقسام الرئيسية',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: DughryColors.text))),
-                Text('10 أقسام', style: TextStyle(color: DughryColors.muted, fontSize: 12)),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.35,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final category = dughryCategories[index];
-                return InkWell(
-                  onTap: () => onCategoryTap(category.title),
-                  borderRadius: BorderRadius.circular(15),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: -24,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    height: 58,
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: const Color(0xFFE4E9EF)),
+                      color: const Color(0xFFFFFEFA),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(color: DughryColors.gold, width: 2),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 5)),
+                      ],
                     ),
                     child: Row(
                       children: [
-                        Icon(category.icon, color: DughryColors.navy, size: 25),
-                        const SizedBox(width: 9),
-                        Expanded(child: Text(category.title,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: DughryColors.text))),
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(colors: [DughryColors.goldLight, DughryColors.gold]),
+                          ),
+                          child: const Icon(Icons.search_rounded, color: DughryColors.navy, size: 27),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text('ابحث عن ما تحتاجه في دوجري...',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF5E626B), fontSize: 13, fontWeight: FontWeight.w600)),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(width: 1, height: 30, color: Colors.black26),
+                        IconButton(
+                          onPressed: () {},
+                          icon: const Icon(Icons.tune_rounded, color: Color(0xFFB98516), size: 25),
+                        ),
                       ],
                     ),
                   ),
-                );
-              },
-              childCount: dughryCategories.length,
+                ),
+              ],
             ),
           ),
-        ),
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 22, 16, 30),
-            child: EmptyPanel(
-              icon: Icons.store_mall_directory_outlined,
-              title: 'أحدث العروض والمنتجات',
-              message: 'لما المتاجر والخدمات المعتمدة تتاح في منطقتك، هتظهر هنا.',
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 43, 16, 9),
+              child: Container(
+                height: 142,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: DughryColors.gold, width: 1.6),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF193B65), Color(0xFF071426), Color(0xFF030A13)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 10,
+                      top: 12,
+                      bottom: 12,
+                      child: Container(
+                        width: 112,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: const RadialGradient(
+                            colors: [Color(0xFF547AA6), Color(0xFF102746), Color(0xFF061426)],
+                          ),
+                        ),
+                        child: const Icon(Icons.shopping_cart_rounded,
+                          size: 72, color: DughryColors.goldLight),
+                      ),
+                    ),
+                    const Positioned(
+                      right: 15,
+                      top: 20,
+                      left: 128,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('تسوق بكل سهولة',
+                            style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 4),
+                          Text('في سوق دوجري المفتوح',
+                            textAlign: TextAlign.right,
+                            style: TextStyle(color: DughryColors.gold, fontSize: 18, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 11),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(colors: [DughryColors.goldLight, DughryColors.gold]),
+                              borderRadius: BorderRadius.all(Radius.circular(24)),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 19, vertical: 7),
+                              child: Text('تصفح الآن  ‹',
+                                style: TextStyle(color: DughryColors.navy, fontWeight: FontWeight.w900, fontSize: 13)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Positioned(
+                      bottom: 7,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _BannerDot(active: true),
+                          _BannerDot(),
+                          _BannerDot(),
+                          _BannerDot(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(10, 17, 10, 22),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 5,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 8,
+                childAspectRatio: .76,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final category = dughryCategories[index];
+                  return InkWell(
+                    onTap: () => onCategoryTap(category.title),
+                    borderRadius: BorderRadius.circular(22),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(3, 8, 3, 7),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF14243A), Color(0xFF050D18)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(color: DughryColors.gold, width: 1.25),
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black45, blurRadius: 7, offset: Offset(0, 3)),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Icon(category.icon, color: DughryColors.goldLight, size: 53),
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          SizedBox(
+                            height: 31,
+                            child: Center(
+                              child: Text(
+                                category.title,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9.5,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                childCount: dughryCategories.length,
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundHeaderButton extends StatelessWidget {
+  const _RoundHeaderButton({
+    required this.icon,
+    required this.onTap,
+    this.notification = false,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool notification;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(30),
+    child: Container(
+      width: 43,
+      height: 43,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: .08),
+        border: Border.all(color: DughryColors.gold, width: 1.5),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Icon(icon, color: DughryColors.goldLight, size: 25),
+          if (notification)
+            const Positioned(
+              top: -4,
+              right: -3,
+              child: CircleAvatar(
+                radius: 8,
+                backgroundColor: Colors.red,
+                child: Text('3', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _BannerDot extends StatelessWidget {
+  const _BannerDot({this.active = false});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: active ? 10 : 8,
+    height: active ? 10 : 8,
+    margin: const EdgeInsets.symmetric(horizontal: 4),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: active ? DughryColors.gold : Colors.white70,
+    ),
+  );
+}
+
+class DughryBottomBar extends StatelessWidget {
+  const DughryBottomBar({
+    super.key,
+    required this.selectedIndex,
+    required this.cartCount,
+    required this.onSelected,
+  });
+
+  final int selectedIndex;
+  final int cartCount;
+  final ValueChanged<int> onSelected;
+
+  static const _items = [
+    (Icons.home_rounded, 'الرئيسية'),
+    (Icons.grid_view_rounded, 'الأقسام'),
+    (Icons.receipt_long_rounded, 'طلباتي'),
+    (Icons.person_rounded, 'حسابي'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 82,
+      decoration: BoxDecoration(
+        color: const Color(0xFF030A13),
+        border: Border.all(color: DughryColors.gold, width: 1.2),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(27)),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, -3))],
+      ),
+      child: Row(
+        children: [
+          _navItem(4, Icons.person_rounded, 'حسابي'),
+          _navItem(2, Icons.receipt_long_rounded, 'طلباتي'),
+          Expanded(
+            child: Transform.translate(
+              offset: const Offset(0, -12),
+              child: InkWell(
+                onTap: () => onSelected(3),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [DughryColors.goldLight, DughryColors.gold],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(color: Colors.white, width: 1.4),
+                        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 8)],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Icon(Icons.shopping_cart_rounded, color: DughryColors.navy, size: 34),
+                          if (cartCount > 0)
+                            Positioned(
+                              top: 5,
+                              right: 7,
+                              child: CircleAvatar(
+                                radius: 9,
+                                backgroundColor: Colors.red,
+                                child: Text('$cartCount', style: const TextStyle(color: Colors.white, fontSize: 10)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    const Text('السلة', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          _navItem(1, Icons.grid_view_rounded, 'الأقسام'),
+          _navItem(0, Icons.home_rounded, 'الرئيسية'),
+        ],
+      ),
+    );
+  }
+
+  Widget _navItem(int index, IconData icon, String label) {
+    final selected = selectedIndex == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => onSelected(index),
+        child: Container(
+          height: double.infinity,
+          decoration: selected
+              ? const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFFFD978), Color(0xFFD99A20)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                )
+              : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: selected ? DughryColors.navy : DughryColors.gold, size: 25),
+              const SizedBox(height: 4),
+              Text(label, maxLines: 1,
+                style: TextStyle(
+                  color: selected ? DughryColors.navy : Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                )),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
