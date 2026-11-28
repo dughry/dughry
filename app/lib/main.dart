@@ -478,22 +478,22 @@ class _WigglingCategoryIconState extends State<_WigglingCategoryIcon>
     )..repeat();
     _rotation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 0, end: -0.055)
+        tween: Tween<double>(begin: 0.0, end: -0.055)
             .chain(CurveTween(curve: Curves.easeInOut)),
         weight: 12,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: -0.055, end: 0.055)
+        tween: Tween<double>(begin: -0.055, end: 0.055)
             .chain(CurveTween(curve: Curves.easeInOut)),
         weight: 18,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 0.055, end: -0.035)
+        tween: Tween<double>(begin: 0.055, end: -0.035)
             .chain(CurveTween(curve: Curves.easeInOut)),
         weight: 15,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: -0.035, end: 0)
+        tween: Tween<double>(begin: -0.035, end: 0.0)
             .chain(CurveTween(curve: Curves.easeInOut)),
         weight: 15,
       ),
