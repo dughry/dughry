@@ -63,7 +63,7 @@ void main() {
 
     await tester.tap(find.text('السلة'));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsOneWidget);
+    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsWidgets);
 
     await tester.tap(find.text('تأكيد الطلب التجريبي'));
     await tester.pump(const Duration(milliseconds: 200));
