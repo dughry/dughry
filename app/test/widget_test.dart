@@ -8,10 +8,12 @@ void main() {
     await tester.pumpWidget(const DughryApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('دوجري | DUGHRY'), findsOneWidget);
+    expect(find.text('دوجري'), findsOneWidget);
+    expect(find.text('DUGHRY'), findsOneWidget);
     expect(find.text('كل احتياجاتك في مكان واحد'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('حسابي'), findsOneWidget);
+    expect(find.text('عمال فنيين'), findsOneWidget);
 
     // The final category is below the initial viewport in the scrollable home.
     await tester.scrollUntilVisible(
