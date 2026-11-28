@@ -128,7 +128,7 @@ class _DughryShellState extends State<DughryShell> {
     return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
       body:IndexedStack(index:_tab,children:pages),
       bottomNavigationBar:DughryBottomBar(selectedIndex:_tab,cartCount:_cart.length,
-        onSelected:(i)=>setState(()=>{_tab=i;if(i==1)_selectedCategory=null;})),
+        onSelected:(i)=>setState(() {_tab=i; if(i==1)_selectedCategory=null;})),
     ));
   }
 }
