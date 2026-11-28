@@ -543,15 +543,15 @@ class DughryBottomBar extends StatelessWidget {
           _navItem(1, Icons.grid_view_rounded, 'الأقسام'),
           Expanded(
             child: Transform.translate(
-              offset: const Offset(0, -12),
+              offset: const Offset(0, -8),
               child: InkWell(
                 onTap: () => onSelected(3),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 66,
-                      height: 66,
+                      width: 58,
+                      height: 58,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: const LinearGradient(
@@ -565,7 +565,7 @@ class DughryBottomBar extends StatelessWidget {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          const Icon(Icons.shopping_cart_rounded, color: DughryColors.navy, size: 34),
+                          const Icon(Icons.shopping_cart_rounded, color: DughryColors.navy, size: 30),
                           if (cartCount > 0)
                             Positioned(
                               top: 5,
@@ -580,7 +580,7 @@ class DughryBottomBar extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 1),
-                    const Text('السلة', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                    const Text('السلة', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
                   ],
                 ),
               ),
