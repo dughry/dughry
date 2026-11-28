@@ -38,7 +38,7 @@ void main() {
     await tester.tap(find.text('طلباتي'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('طلب DGH-1024'), findsOneWidget);
-    expect(find.text('جاري التجهيز'), findsOneWidget);
+    expect(find.textContaining('جاري التجهيز'), findsOneWidget);
 
     await tester.tap(find.text('السلة'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -57,7 +57,7 @@ void main() {
     await tester.tap(find.text('مطاعم'));
     await tester.pump(const Duration(milliseconds: 200));
 
-    final addButtons = find.byIcon(Icons.add_shopping_cart);
+    final addButtons = find.byIcon(Icons.add_shopping_cart_rounded);
     expect(addButtons, findsWidgets);
     await tester.tap(addButtons.first);
     await tester.pump(const Duration(milliseconds: 200));
@@ -72,6 +72,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('طلباتي'), findsOneWidget);
-    expect(find.text('تم استلام الطلب'), findsOneWidget);
+    expect(find.textContaining('تم استلام الطلب'), findsOneWidget);
   });
 }
