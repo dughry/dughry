@@ -733,7 +733,7 @@ class CategoriesPage extends StatelessWidget {
         leading:CircleAvatar(backgroundColor:DughryColors.silver,child:Icon(p.icon,color:DughryColors.navy)),
         title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),
         subtitle:Text('${p.shop}\\n${p.price.toStringAsFixed(0)} جنيه'),
-        isThreeLine:true,trailing:IconButton(icon:const Icon(Icons.add_shopping_cart,color:DughryColors.navy),
+        isThreeLine:true,trailing:IconButton(tooltip:'أضف إلى السلة',icon:const Icon(Icons.add_shopping_cart,color:DughryColors.navy),
           onPressed:()=>onAddToCart(p))))),
     ]),
   );
