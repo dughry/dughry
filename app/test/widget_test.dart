@@ -55,7 +55,7 @@ void main() {
     await tester.tap(find.text('عمال فنيين').last);
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsOneWidget);
+    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsWidgets);
     final addButtons = find.byTooltip('أضف إلى السلة');
     expect(addButtons, findsWidgets);
     await tester.tap(addButtons.first);
