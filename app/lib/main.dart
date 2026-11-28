@@ -82,65 +82,80 @@ class DughryShell extends StatefulWidget {
 }
 
 class _DughryShellState extends State<DughryShell> {
-  int _tab = 0;
-  String _governorate = 'كل المحافظات';
+  int _tab=0;
+  String _governorate='كل المحافظات';
   String? _selectedCategory;
-  final List<String> _cart = [];
+  final List<DemoProduct> _cart=[
+    DemoProduct('demo-1','خلاط كهربائي 500 وات','أجهزة كهربائية',850,'معرض البيت العصري',Icons.blender_rounded),
+    DemoProduct('demo-2','صيانة وتركيب سباكة','عمال فنيين',250,'الفني أحمد',Icons.plumbing_rounded),
+  ];
+  final List<DemoOrder> _orders=[
+    DemoOrder('DGH-1024','٢٦ نوفمبر ٢٠٢٦',1250,'جاري التجهيز',['خلاط كهربائي','طقم أدوات منزلية']),
+    DemoOrder('DGH-1018','٢٢ نوفمبر ٢٠٢٦',420,'تم التسليم',['صيانة حنفية مطبخ']),
+    DemoOrder('DGH-1009','١٨ نوفمبر ٢٠٢٦',780,'تم التسليم',['حذاء رياضي']),
+  ];
+  final List<DemoAddress> _addresses=[
+    DemoAddress('المنزل','المنيا - مركز العدوة - شارع الجمهورية'),
+    DemoAddress('العمل','المنيا - مركز العدوة - المنطقة التجارية'),
+  ];
 
-  void _openCategory(String name) {
-    setState(() {
-      _selectedCategory = name;
-      _tab = 1;
-    });
+  void _openCategory(String name)=>setState(()=>_selectedCategory=name);
+  void _openGovernorates()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>GovernoratesPage(
+    selected:_governorate,onSelected:(v){setState(()=>_governorate=v);Navigator.pop(context);})));
+  void _addToCart(DemoProduct p){
+    setState(()=>_cart.add(p));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تمت إضافة @@{p.name} إلى السلة')));
   }
-
-  void _openGovernorates() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => GovernoratesPage(
-          selected: _governorate,
-          onSelected: (value) {
-            setState(() => _governorate = value);
-            Navigator.of(context).pop();
-          },
-        ),
-      ),
-    );
+  void _checkout(String address){
+    if(_cart.isEmpty)return;
+    final total=_cart.fold<double>(0,(s,p)=>s+p.price);
+    final order=DemoOrder('DGH-@@{DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+      'اليوم',total,'تم استلام الطلب',_cart.map((p)=>p.name).toList(),address);
+    setState(()=>{_orders.insert(0,order);_cart.clear();_tab=2;});
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إنشاء طلبك التجريبي بنجاح')));
   }
 
   @override
-  Widget build(BuildContext context) {
-    final pages = <Widget>[
-      HomePage(
-        governorate: _governorate,
-        onLocationTap: _openGovernorates,
-        onCategoryTap: _openCategory,
-      ),
-      CategoriesPage(
-        selectedCategory: _selectedCategory,
-        onCategoryTap: (value) => setState(() => _selectedCategory = value.isEmpty ? null : value),
-      ),
-      const OrdersPage(),
-      CartPage(items: _cart, onRemove: (i) => setState(() => _cart.removeAt(i))),
-      AccountPage(
-        governorate: _governorate,
-        onLocationTap: _openGovernorates,
-      ),
+  Widget build(BuildContext context){
+    final pages=<Widget>[
+      HomePage(governorate:_governorate,onLocationTap:_openGovernorates,onCategoryTap:(v){_openCategory(v);setState(()=>_tab=1);}),
+      CategoriesPage(selectedCategory:_selectedCategory,onCategoryTap:(v)=>setState(()=>_selectedCategory=v.isEmpty?null:v),onAddToCart:_addToCart),
+      OrdersPage(orders:_orders),
+      CartPage(items:_cart,addresses:_addresses,onRemove:(i)=>setState(()=>_cart.removeAt(i)),onCheckout:_checkout),
+      AccountPage(governorate:_governorate,addresses:_addresses,onLocationTap:_openGovernorates,
+        onAddAddress:(a)=>setState(()=>_addresses.add(a)),onDeleteAddress:(i)=>setState(()=>_addresses.removeAt(i))),
     ];
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        body: IndexedStack(index: _tab, children: pages),
-        bottomNavigationBar: DughryBottomBar(
-          selectedIndex: _tab,
-          cartCount: _cart.length,
-          onSelected: (index) => setState(() => _tab = index),
-        ),
-      ),
-    );
+    return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
+      body:IndexedStack(index:_tab,children:pages),
+      bottomNavigationBar:DughryBottomBar(selectedIndex:_tab,cartCount:_cart.length,
+        onSelected:(i)=>setState(()=>{_tab=i;if(i==1)_selectedCategory=null;})),
+    ));
   }
 }
+
+class DemoProduct {
+  const DemoProduct(this.id,this.name,this.category,this.price,this.shop,this.icon);
+  final String id,name,category,shop;
+  final double price;
+  final IconData icon;
+}
+class DemoOrder {
+  const DemoOrder(this.id,this.date,this.total,this.status,this.items,[this.address='العنوان المسجل']);
+  final String id,date,status,address;
+  final double total;
+  final List<String> items;
+}
+class DemoAddress {
+  const DemoAddress(this.title,this.details);
+  final String title,details;
+}
+
+List<DemoProduct> demoProductsFor(String c)=>[
+  DemoProduct('@@{c}1','@@{c} - خدمة / منتج مميز','@@{c}',250,'متجر دوجري التجريبي',Icons.storefront_rounded),
+  DemoProduct('@@{c}2','@@{c} - اختيار اقتصادي','@@{c}',450,'متجر النخبة التجريبي',Icons.shopping_bag_rounded),
+  DemoProduct('@@{c}3','@@{c} - عرض خاص','@@{c}',320,'مقدم خدمة معتمد تجريبيًا',Icons.verified_rounded),
+];
+
 
 class HomePage extends StatelessWidget {
   const HomePage({
@@ -695,159 +710,137 @@ class DughryBottomBar extends StatelessWidget {
 }
 
 class CategoriesPage extends StatelessWidget {
-  const CategoriesPage({
-    super.key,
-    required this.selectedCategory,
-    required this.onCategoryTap,
-  });
-
+  const CategoriesPage({super.key,required this.selectedCategory,required this.onCategoryTap,required this.onAddToCart});
   final String? selectedCategory;
   final ValueChanged<String> onCategoryTap;
-
+  final ValueChanged<DemoProduct> onAddToCart;
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('أقسام دوجري')),
-      body: selectedCategory == null
-          ? ListView.separated(
-              padding: const EdgeInsets.all(14),
-              itemCount: dughryCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 9),
-              itemBuilder: (context, index) {
-                final item = dughryCategories[index];
-                return Card(
-                  color: Colors.white,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: DughryColors.silver.withValues(alpha: .3),
-                      child: Icon(item.icon, color: DughryColors.navy),
-                    ),
-                    title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    trailing: const Icon(Icons.chevron_left),
-                    onTap: () => onCategoryTap(item.title),
-                  ),
-                );
-              },
-            )
-          : Column(
-              children: [
-                ListTile(
-                  leading: IconButton(
-                    onPressed: () => onCategoryTap(''),
-                    icon: const Icon(Icons.arrow_forward),
-                  ),
-                  title: Text(selectedCategory!, style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                const Expanded(
-                  child: EmptyPanel(
-                    icon: Icons.inventory_2_outlined,
-                    title: 'القسم جاهز لاستقبال المتاجر',
-                    message: 'لا توجد متاجر أو خدمات معروضة في هذا القسم حاليًا.',
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-class OrdersPage extends StatelessWidget {
-  const OrdersPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Scaffold(
-    appBar: null,
-    body: EmptyPanel(
-      icon: Icons.receipt_long_outlined,
-      title: 'طلباتي',
-      message: 'طلباتك هتظهر هنا بعد ربط نظام الطلبات الفعلي.',
-    ),
+  Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(selectedCategory??'أقسام دوجري'),
+      leading:selectedCategory==null?null:IconButton(icon:const Icon(Icons.arrow_forward),onPressed:()=>onCategoryTap(''))),
+    body:selectedCategory==null?ListView.separated(
+      padding:const EdgeInsets.all(14),itemCount:dughryCategories.length,
+      separatorBuilder:(_,__)=>const SizedBox(height:8),
+      itemBuilder:(context,i){final c=dughryCategories[i];return Card(color:Colors.white,child:ListTile(
+        leading:CircleAvatar(backgroundColor:DughryColors.silver,child:Icon(c.icon,color:DughryColors.navy)),
+        title:Text(c.title,style:const TextStyle(fontWeight:FontWeight.bold)),
+        subtitle:const Text('تصفح المنتجات والخدمات والعروض'),
+        trailing:const Icon(Icons.chevron_left),onTap:()=>onCategoryTap(c.title)));})
+    :ListView(padding:const EdgeInsets.all(14),children:[
+      Text('عروض تجريبية داخل قسم @@{selectedCategory!}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
+      const SizedBox(height:10),
+      ...demoProductsFor(selectedCategory!).map((p)=>Card(color:Colors.white,child:ListTile(
+        leading:CircleAvatar(backgroundColor:DughryColors.silver,child:Icon(p.icon,color:DughryColors.navy)),
+        title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),
+        subtitle:Text('@@{p.shop}\\n@@{p.price.toStringAsFixed(0)} جنيه'),
+        isThreeLine:true,trailing:IconButton(icon:const Icon(Icons.add_shopping_cart,color:DughryColors.navy),
+          onPressed:()=>onAddToCart(p))))),
+    ]),
   );
 }
 
-class CartPage extends StatelessWidget {
-  const CartPage({super.key, required this.items, required this.onRemove});
-  final List<String> items;
-  final ValueChanged<int> onRemove;
-
+class OrdersPage extends StatelessWidget {
+  const OrdersPage({super.key,required this.orders});
+  final List<DemoOrder> orders;
   @override
-  Widget build(BuildContext context) {
-    if (items.isEmpty) {
-      return const EmptyPanel(
-        icon: Icons.shopping_cart_outlined,
-        title: 'السلة فارغة',
-        message: 'لما تضيف منتجات أو خدمات، هتظهر هنا.',
-      );
-    }
-    return Scaffold(
-      appBar: AppBar(title: const Text('السلة')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: items.length,
-        itemBuilder: (context, index) => Card(
-          color: Colors.white,
-          child: ListTile(
-            title: Text(items[index]),
-            trailing: IconButton(
-              onPressed: () => onRemove(index),
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-            ),
-          ),
-        ),
-      ),
-    );
+  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('طلباتي')),
+    body:orders.isEmpty?const EmptyPanel(icon:Icons.receipt_long_outlined,title:'لا توجد طلبات',message:'طلباتك الجديدة هتظهر هنا.')
+    :ListView.separated(padding:const EdgeInsets.all(14),itemCount:orders.length,
+      separatorBuilder:(_,__)=>const SizedBox(height:8),
+      itemBuilder:(context,i){final o=orders[i];return Card(color:Colors.white,child:ListTile(
+        leading:const CircleAvatar(child:Icon(Icons.receipt_long)),
+        title:Text('طلب @@{o.id}',style:const TextStyle(fontWeight:FontWeight.bold)),
+        subtitle:Text('@@{o.date} • @@{o.status}\\n@@{o.items.join('، ')}'),
+        isThreeLine:true,trailing:Text('@@{o.total.toStringAsFixed(0)} ج.م'),
+        onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(
+          title:Text('تفاصيل @@{o.id}'),
+          content:Text('الحالة: @@{o.status}\\nالتاريخ: @@{o.date}\\nالمنتجات: @@{o.items.join('، ')}\\nالعنوان: @@{o.address}\\nالإجمالي: @@{o.total.toStringAsFixed(0)} جنيه'),
+          actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('إغلاق'))]))));})));
+}
+
+class CartPage extends StatelessWidget {
+  const CartPage({super.key,required this.items,required this.addresses,required this.onRemove,required this.onCheckout});
+  final List<DemoProduct> items;
+  final List<DemoAddress> addresses;
+  final ValueChanged<int> onRemove;
+  final ValueChanged<String> onCheckout;
+  @override
+  Widget build(BuildContext context){
+    final total=items.fold<double>(0,(s,p)=>s+p.price);
+    return Scaffold(appBar:AppBar(title:const Text('سلة التسوق')),
+      body:items.isEmpty?const EmptyPanel(icon:Icons.shopping_cart_outlined,title:'السلة فارغة',message:'اختار منتجًا من الأقسام واضغط إضافة إلى السلة.')
+      :Column(children:[
+        Expanded(child:ListView.builder(padding:const EdgeInsets.all(12),itemCount:items.length,
+          itemBuilder:(context,i){final p=items[i];return Card(color:Colors.white,child:ListTile(
+            leading:CircleAvatar(child:Icon(p.icon)),title:Text(p.name),
+            subtitle:Text('@@{p.price.toStringAsFixed(0)} جنيه • @@{p.shop}'),
+            trailing:IconButton(icon:const Icon(Icons.delete_outline,color:Colors.red),onPressed:()=>onRemove(i))));})),
+        Container(color:Colors.white,padding:const EdgeInsets.all(16),child:Column(children:[
+          Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+            const Text('الإجمالي',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17)),
+            Text('@@{total.toStringAsFixed(0)} جنيه',style:const TextStyle(fontWeight:FontWeight.w900,fontSize:20,color:DughryColors.navy))]),
+          const SizedBox(height:10),
+          SizedBox(width:double.infinity,child:ElevatedButton(
+            style:ElevatedButton.styleFrom(backgroundColor:DughryColors.gold,foregroundColor:DughryColors.navy),
+            onPressed:()=>showDialog(context:context,builder:(dc)=>AlertDialog(
+              title:const Text('اختار عنوان التوصيل'),
+              content:addresses.isEmpty?const Text('أضف عنوانًا من حسابي أولاً.')
+              :Column(mainAxisSize:MainAxisSize.min,children:addresses.map((a)=>ListTile(
+                title:Text(a.title),subtitle:Text(a.details),onTap:(){Navigator.pop(dc);onCheckout('@@{a.title} - @@{a.details}');})).toList()),
+              actions:[TextButton(onPressed:()=>Navigator.pop(dc),child:const Text('إلغاء'))])),
+            child:const Text('تأكيد الطلب التجريبي'))),
+          const Text('تجربة محلية فقط - لا يتم تحصيل أموال',style:TextStyle(fontSize:11,color:Colors.black54)),
+        ]))
+      ]));
   }
 }
 
 class AccountPage extends StatelessWidget {
-  const AccountPage({super.key, required this.governorate, required this.onLocationTap});
+  const AccountPage({super.key,required this.governorate,required this.addresses,required this.onLocationTap,required this.onAddAddress,required this.onDeleteAddress});
   final String governorate;
+  final List<DemoAddress> addresses;
   final VoidCallback onLocationTap;
-
+  final ValueChanged<DemoAddress> onAddAddress;
+  final ValueChanged<int> onDeleteAddress;
+  void _info(BuildContext c,String title,String body)=>showDialog(context:c,builder:(_)=>AlertDialog(
+    title:Text(title),content:Text(body),actions:[TextButton(onPressed:()=>Navigator.pop(c),child:const Text('رجوع'))]));
+  Widget _tile(BuildContext c,IconData icon,String title,String sub,VoidCallback tap)=>Card(color:Colors.white,child:ListTile(
+    leading:Icon(icon,color:DughryColors.navy),title:Text(title,style:const TextStyle(fontWeight:FontWeight.bold)),
+    subtitle:Text(sub),trailing:const Icon(Icons.chevron_left),onTap:tap));
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('حسابي')),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const CircleAvatar(
-          radius: 34,
-          backgroundColor: DughryColors.silver,
-          child: Icon(Icons.person, color: DughryColors.navy, size: 36),
-        ),
-        const SizedBox(height: 12),
-        const Center(child: Text('أهلاً بيك في دوجري', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-        const SizedBox(height: 20),
-        Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: const Icon(Icons.location_on_outlined, color: DughryColors.navy),
-            title: const Text('منطقة التسوق'),
-            subtitle: Text(governorate),
-            trailing: const Icon(Icons.chevron_left),
-            onTap: onLocationTap,
-          ),
-        ),
-        const Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: Icon(Icons.home_work_outlined, color: DughryColors.navy),
-            title: Text('عناويني'),
-            subtitle: Text('إضافة وإدارة عناوين التوصيل - قيد التجهيز'),
-          ),
-        ),
-        const Card(
-          color: Colors.white,
-          child: ListTile(
-            leading: Icon(Icons.storefront_outlined, color: DughryColors.navy),
-            title: Text('حساب التاجر ومقدم الخدمة'),
-            subtitle: Text('التسجيل ومراجعة الإدارة - قيد التجهيز'),
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('حسابي')),
+    body:ListView(padding:const EdgeInsets.all(14),children:[
+      const Card(color:DughryColors.navyLight,child:Padding(padding:EdgeInsets.all(18),child:Column(children:[
+        CircleAvatar(radius:30,child:Icon(Icons.person,size:34)),SizedBox(height:8),
+        Text('أهلاً بيك في دوجري',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),
+        Text('حساب تجريبي لاستعراض وظائف التطبيق',style:TextStyle(color:Colors.white70)),
+      ]))),
+      const Text('كل الحسابات',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),
+      _tile(context,Icons.person_outline,'حساب العميل','الطلبات والعناوين والتسوق',()=>_info(context,'حساب العميل','حساب العميل يتيح تصفح الأقسام وإضافة المنتجات للسلة ومتابعة الطلبات.')),
+      _tile(context,Icons.storefront_outlined,'حساب التاجر / المتجر','إدارة المتجر والمنتجات والطلبات',()=>_info(context,'حساب التاجر','واجهة توضيحية. التسجيل الفعلي واعتماد الإدارة وإدارة المتجر تحتاج خادم دوجري.')),
+      _tile(context,Icons.handyman_outlined,'حساب الفني / مقدم الخدمة','التخصص والأسعار ومناطق العمل',()=>_info(context,'حساب الفني','واجهة توضيحية. اعتماد الفني واستقبال طلبات العملاء فعليًا سيتم بعد ربط الخادم.')),
+      const SizedBox(height:12),
+      const Text('عناويني',style:TextStyle(color:Colors.white,fontSize:17,fontWeight:FontWeight.bold)),
+      ...addresses.asMap().entries.map((e)=>Card(color:Colors.white,child:ListTile(
+        leading:const Icon(Icons.location_on_outlined,color:DughryColors.navy),
+        title:Text(e.value.title),subtitle:Text(e.value.details),
+        trailing:IconButton(icon:const Icon(Icons.delete_outline,color:Colors.red),onPressed:()=>onDeleteAddress(e.key))))),
+      OutlinedButton.icon(
+        style:OutlinedButton.styleFrom(foregroundColor:DughryColors.gold,side:const BorderSide(color:DughryColors.gold)),
+        icon:const Icon(Icons.add_location_alt),label:const Text('إضافة عنوان'),
+        onPressed:(){final t=TextEditingController(),d=TextEditingController();showDialog(context:context,builder:(dc)=>AlertDialog(
+          title:const Text('إضافة عنوان جديد'),content:Column(mainAxisSize:MainAxisSize.min,children:[
+            TextField(controller:t,decoration:const InputDecoration(labelText:'اسم العنوان')),
+            TextField(controller:d,decoration:const InputDecoration(labelText:'العنوان بالتفصيل'))]),
+          actions:[TextButton(onPressed:()=>Navigator.pop(dc),child:const Text('إلغاء')),
+            ElevatedButton(onPressed:(){if(t.text.trim().isEmpty||d.text.trim().isEmpty)return;
+              onAddAddress(DemoAddress(t.text.trim(),d.text.trim()));Navigator.pop(dc);},child:const Text('حفظ'))]));}),
+      _tile(context,Icons.map_outlined,'منطقة التسوق',governorate,onLocationTap),
+      _tile(context,Icons.support_agent,'خدمة العملاء','مركز مساعدة دوجري',()=>_info(context,'خدمة العملاء','سيتم ربط قنوات التواصل في مرحلة التشغيل.')),
+      _tile(context,Icons.info_outline,'عن دوجري','كل احتياجاتك في مكان واحد',()=>_info(context,'دوجري | DUGHRY','منصة واحدة للتسوق والخدمات في جميع محافظات مصر.')),
+    ]));
 }
+
 
 class GovernoratesPage extends StatelessWidget {
   const GovernoratesPage({super.key, required this.selected, required this.onSelected});
