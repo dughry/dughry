@@ -740,22 +740,63 @@ class CategoriesPage extends StatelessWidget {
 }
 
 class OrdersPage extends StatelessWidget {
-  const OrdersPage({super.key,required this.orders});
+  const OrdersPage({super.key, required this.orders});
   final List<DemoOrder> orders;
+
   @override
-  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('طلباتي')),
-    body:orders.isEmpty?const EmptyPanel(icon:Icons.receipt_long_outlined,title:'لا توجد طلبات',message:'طلباتك الجديدة هتظهر هنا.')
-    :ListView.separated(padding:const EdgeInsets.all(14),itemCount:orders.length,
-      separatorBuilder:(_,__)=>const SizedBox(height:8),
-      itemBuilder:(context,i){final o=orders[i];return Card(color:Colors.white,child:ListTile(
-        leading:const CircleAvatar(child:Icon(Icons.receipt_long)),
-        title:Text('طلب ${o.id}',style:const TextStyle(fontWeight:FontWeight.bold)),
-        subtitle:Text('${o.date} • ${o.status}\\n${o.items.join('، ')}'),
-        isThreeLine:true,trailing:Text('${o.total.toStringAsFixed(0)} ج.م'),
-        onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(
-          title:Text('تفاصيل ${o.id}'),
-          content:Text('الحالة: ${o.status}\\nالتاريخ: ${o.date}\\nالمنتجات: ${o.items.join('، ')}\\nالعنوان: ${o.address}\\nالإجمالي: ${o.total.toStringAsFixed(0)} جنيه'),
-          actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('إغلاق'))]))));})));
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('طلباتي')),
+      body: orders.isEmpty
+          ? const EmptyPanel(
+              icon: Icons.receipt_long_outlined,
+              title: 'لا توجد طلبات',
+              message: 'طلباتك الجديدة هتظهر هنا.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(14),
+              itemCount: orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, i) {
+                final order = orders[i];
+                return Card(
+                  color: Colors.white,
+                  child: ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.receipt_long)),
+                    title: Text('طلب ${order.id}',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text(
+                      '${order.date} • ${order.status}\n${order.items.join('، ')}',
+                    ),
+                    isThreeLine: true,
+                    trailing: Text('${order.total.toStringAsFixed(0)} ج.م'),
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: Text('تفاصيل ${order.id}'),
+                          content: Text(
+                            'الحالة: ${order.status}\n'
+                            'التاريخ: ${order.date}\n'
+                            'المنتجات: ${order.items.join('، ')}\n'
+                            'العنوان: ${order.address}\n'
+                            'الإجمالي: ${order.total.toStringAsFixed(0)} جنيه',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('إغلاق'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+    );
+  }
 }
 
 class CartPage extends StatelessWidget {
