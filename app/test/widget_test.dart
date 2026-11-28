@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dughry_app/main.dart';
 
@@ -5,11 +6,19 @@ void main() {
   testWidgets('DUGHRY home shows ten main categories and bottom navigation',
       (tester) async {
     await tester.pumpWidget(const DughryApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('دوجري | DUGHRY'), findsOneWidget);
     expect(find.text('كل احتياجاتك في مكان واحد'), findsOneWidget);
-    expect(find.text('سوق دوجري المفتوح'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('حسابي'), findsOneWidget);
+
+    // The final category is below the initial viewport in the scrollable home.
+    await tester.scrollUntilVisible(
+      find.text('سوق دوجري المفتوح'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('سوق دوجري المفتوح'), findsOneWidget);
   });
 }
