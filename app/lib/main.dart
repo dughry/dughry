@@ -193,8 +193,9 @@ class HomePage extends StatelessWidget {
                           Row(
                             children: [
                               _RoundHeaderButton(
-                                icon: Icons.person_rounded,
+                                icon: Icons.notifications_rounded,
                                 onTap: () {},
+                                notification: true,
                               ),
                               const Spacer(),
                               const Column(
@@ -219,9 +220,8 @@ class HomePage extends StatelessWidget {
                               ),
                               const Spacer(),
                               _RoundHeaderButton(
-                                icon: Icons.notifications_rounded,
+                                icon: Icons.person_rounded,
                                 onTap: () {},
-                                notification: true,
                               ),
                             ],
                           ),
