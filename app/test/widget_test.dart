@@ -52,12 +52,10 @@ void main() {
 
     await tester.tap(find.text('الأقسام'));
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.scrollUntilVisible(find.text('مطاعم'), 220,
-      scrollable: find.descendant(of: find.byType(CategoriesPage), matching: find.byType(Scrollable)));
-    await tester.tap(find.text('مطاعم'));
+    await tester.tap(find.text('عمال فنيين').last);
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.textContaining('مطاعم - خدمة / منتج مميز'), findsOneWidget);
+    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsOneWidget);
     final addButtons = find.byTooltip('أضف إلى السلة');
     expect(addButtons, findsWidgets);
     await tester.tap(addButtons.first);
@@ -65,7 +63,7 @@ void main() {
 
     await tester.tap(find.text('السلة'));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.textContaining('مطاعم - خدمة / منتج مميز'), findsOneWidget);
+    expect(find.textContaining('عمال فنيين - خدمة / منتج مميز'), findsOneWidget);
 
     await tester.tap(find.text('تأكيد الطلب التجريبي'));
     await tester.pump(const Duration(milliseconds: 200));
