@@ -24,16 +24,16 @@ class DughryCategory {
 }
 
 const dughryCategories = <DughryCategory>[
-  DughryCategory('مطاعم', Icons.restaurant_rounded),
-  DughryCategory('ملابس', Icons.checkroom_rounded),
   DughryCategory('عمال فنيين', Icons.handyman_rounded),
-  DughryCategory('أجهزة كهربائية', Icons.electrical_services_rounded),
-  DughryCategory('قطع غيار', Icons.settings_rounded),
-  DughryCategory('حجز دكتور', Icons.medical_services_rounded),
-  DughryCategory('فنادق', Icons.hotel_rounded),
   DughryCategory('أدوات منزلية', Icons.chair_alt_rounded),
   DughryCategory('مواصلات', Icons.directions_car_rounded),
+  DughryCategory('حجز دكتور', Icons.medical_services_rounded),
+  DughryCategory('فنادق', Icons.hotel_rounded),
   DughryCategory('سوق دوجري المفتوح', Icons.storefront_rounded),
+  DughryCategory('مطاعم', Icons.restaurant_rounded),
+  DughryCategory('ملابس', Icons.checkroom_rounded),
+  DughryCategory('أجهزة كهربائية', Icons.electrical_services_rounded),
+  DughryCategory('قطع غيار', Icons.settings_rounded),
 ];
 
 const governorates = <String>[
@@ -272,8 +272,18 @@ class HomePage extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 42,
+                        IconButton(
+                          onPressed: () {},
+                          icon: const Icon(Icons.tune_rounded, color: Color(0xFFB98516), size: 25),
+                        ),
+                        Container(width: 1, height: 30, color: Colors.black26),
+                        const Expanded(
+                          child: Text('ابحث عن ما تحتاجه في دوجري...',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFF5E626B), fontSize: 13, fontWeight: FontWeight.w600)),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(width: 42,
                           height: 42,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
@@ -281,18 +291,7 @@ class HomePage extends StatelessWidget {
                           ),
                           child: const Icon(Icons.search_rounded, color: DughryColors.navy, size: 27),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Text('ابحث عن ما تحتاجه في دوجري...',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF5E626B), fontSize: 13, fontWeight: FontWeight.w600)),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(width: 1, height: 30, color: Colors.black26),
-                        IconButton(
-                          onPressed: () {},
-                          icon: const Icon(Icons.tune_rounded, color: Color(0xFFB98516), size: 25),
-                        ),
+
                       ],
                     ),
                   ),
@@ -528,13 +527,6 @@ class DughryBottomBar extends StatelessWidget {
   final int cartCount;
   final ValueChanged<int> onSelected;
 
-  static const _items = [
-    (Icons.home_rounded, 'الرئيسية'),
-    (Icons.grid_view_rounded, 'الأقسام'),
-    (Icons.receipt_long_rounded, 'طلباتي'),
-    (Icons.person_rounded, 'حسابي'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -547,8 +539,8 @@ class DughryBottomBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _navItem(4, Icons.person_rounded, 'حسابي'),
-          _navItem(2, Icons.receipt_long_rounded, 'طلباتي'),
+          _navItem(0, Icons.home_rounded, 'الرئيسية'),
+          _navItem(1, Icons.grid_view_rounded, 'الأقسام'),
           Expanded(
             child: Transform.translate(
               offset: const Offset(0, -12),
@@ -594,8 +586,8 @@ class DughryBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          _navItem(1, Icons.grid_view_rounded, 'الأقسام'),
-          _navItem(0, Icons.home_rounded, 'الرئيسية'),
+          _navItem(2, Icons.receipt_long_rounded, 'طلباتي'),
+          _navItem(4, Icons.person_rounded, 'حسابي'),
         ],
       ),
     );
