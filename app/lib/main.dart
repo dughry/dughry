@@ -106,13 +106,6 @@ class _DughryShellState extends State<DughryShell> {
     );
   }
 
-  void _addToCart(String item) {
-    setState(() => _cart.add(item));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تمت الإضافة إلى السلة')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
