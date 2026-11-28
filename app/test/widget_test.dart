@@ -57,7 +57,8 @@ void main() {
     await tester.tap(find.text('مطاعم'));
     await tester.pump(const Duration(milliseconds: 200));
 
-    final addButtons = find.byIcon(Icons.add_shopping_cart_rounded);
+    expect(find.textContaining('مطاعم - خدمة / منتج مميز'), findsOneWidget);
+    final addButtons = find.byTooltip('أضف إلى السلة');
     expect(addButtons, findsWidgets);
     await tester.tap(addButtons.first);
     await tester.pump(const Duration(milliseconds: 200));
