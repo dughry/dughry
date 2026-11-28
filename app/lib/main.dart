@@ -123,7 +123,7 @@ class _DughryShellState extends State<DughryShell> {
       ),
       CategoriesPage(
         selectedCategory: _selectedCategory,
-        onCategoryTap: (value) => setState(() => _selectedCategory = value),
+        onCategoryTap: (value) => setState(() => _selectedCategory = value.isEmpty ? null : value),
       ),
       const OrdersPage(),
       CartPage(items: _cart, onRemove: (i) => setState(() => _cart.removeAt(i))),
