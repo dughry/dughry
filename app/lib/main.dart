@@ -104,14 +104,14 @@ class _DughryShellState extends State<DughryShell> {
     selected:_governorate,onSelected:(v){setState(()=>_governorate=v);Navigator.pop(context);})));
   void _addToCart(DemoProduct p){
     setState(()=>_cart.add(p));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تمت إضافة @@{p.name} إلى السلة')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تمت إضافة ${p.name} إلى السلة')));
   }
   void _checkout(String address){
     if(_cart.isEmpty)return;
     final total=_cart.fold<double>(0,(s,p)=>s+p.price);
-    final order=DemoOrder('DGH-@@{DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+    final order=DemoOrder('DGH-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
       'اليوم',total,'تم استلام الطلب',_cart.map((p)=>p.name).toList(),address);
-    setState(()=>{_orders.insert(0,order);_cart.clear();_tab=2;});
+    setState(() {_orders.insert(0,order); _cart.clear(); _tab=2;});
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تم إنشاء طلبك التجريبي بنجاح')));
   }
 
@@ -151,9 +151,9 @@ class DemoAddress {
 }
 
 List<DemoProduct> demoProductsFor(String c)=>[
-  DemoProduct('@@{c}1','@@{c} - خدمة / منتج مميز','@@{c}',250,'متجر دوجري التجريبي',Icons.storefront_rounded),
-  DemoProduct('@@{c}2','@@{c} - اختيار اقتصادي','@@{c}',450,'متجر النخبة التجريبي',Icons.shopping_bag_rounded),
-  DemoProduct('@@{c}3','@@{c} - عرض خاص','@@{c}',320,'مقدم خدمة معتمد تجريبيًا',Icons.verified_rounded),
+  DemoProduct('${c}1','${c} - خدمة / منتج مميز','${c}',250,'متجر دوجري التجريبي',Icons.storefront_rounded),
+  DemoProduct('${c}2','${c} - اختيار اقتصادي','${c}',450,'متجر النخبة التجريبي',Icons.shopping_bag_rounded),
+  DemoProduct('${c}3','${c} - عرض خاص','${c}',320,'مقدم خدمة معتمد تجريبيًا',Icons.verified_rounded),
 ];
 
 
@@ -727,12 +727,12 @@ class CategoriesPage extends StatelessWidget {
         subtitle:const Text('تصفح المنتجات والخدمات والعروض'),
         trailing:const Icon(Icons.chevron_left),onTap:()=>onCategoryTap(c.title)));})
     :ListView(padding:const EdgeInsets.all(14),children:[
-      Text('عروض تجريبية داخل قسم @@{selectedCategory!}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
+      Text('عروض تجريبية داخل قسم ${selectedCategory!}',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold)),
       const SizedBox(height:10),
       ...demoProductsFor(selectedCategory!).map((p)=>Card(color:Colors.white,child:ListTile(
         leading:CircleAvatar(backgroundColor:DughryColors.silver,child:Icon(p.icon,color:DughryColors.navy)),
         title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),
-        subtitle:Text('@@{p.shop}\\n@@{p.price.toStringAsFixed(0)} جنيه'),
+        subtitle:Text('${p.shop}\\n${p.price.toStringAsFixed(0)} جنيه'),
         isThreeLine:true,trailing:IconButton(icon:const Icon(Icons.add_shopping_cart,color:DughryColors.navy),
           onPressed:()=>onAddToCart(p))))),
     ]),
@@ -749,12 +749,12 @@ class OrdersPage extends StatelessWidget {
       separatorBuilder:(_,__)=>const SizedBox(height:8),
       itemBuilder:(context,i){final o=orders[i];return Card(color:Colors.white,child:ListTile(
         leading:const CircleAvatar(child:Icon(Icons.receipt_long)),
-        title:Text('طلب @@{o.id}',style:const TextStyle(fontWeight:FontWeight.bold)),
-        subtitle:Text('@@{o.date} • @@{o.status}\\n@@{o.items.join('، ')}'),
-        isThreeLine:true,trailing:Text('@@{o.total.toStringAsFixed(0)} ج.م'),
+        title:Text('طلب ${o.id}',style:const TextStyle(fontWeight:FontWeight.bold)),
+        subtitle:Text('${o.date} • ${o.status}\\n${o.items.join('، ')}'),
+        isThreeLine:true,trailing:Text('${o.total.toStringAsFixed(0)} ج.م'),
         onTap:()=>showDialog(context:context,builder:(_)=>AlertDialog(
-          title:Text('تفاصيل @@{o.id}'),
-          content:Text('الحالة: @@{o.status}\\nالتاريخ: @@{o.date}\\nالمنتجات: @@{o.items.join('، ')}\\nالعنوان: @@{o.address}\\nالإجمالي: @@{o.total.toStringAsFixed(0)} جنيه'),
+          title:Text('تفاصيل ${o.id}'),
+          content:Text('الحالة: ${o.status}\\nالتاريخ: ${o.date}\\nالمنتجات: ${o.items.join('، ')}\\nالعنوان: ${o.address}\\nالإجمالي: ${o.total.toStringAsFixed(0)} جنيه'),
           actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('إغلاق'))]))));})));
 }
 
@@ -773,12 +773,12 @@ class CartPage extends StatelessWidget {
         Expanded(child:ListView.builder(padding:const EdgeInsets.all(12),itemCount:items.length,
           itemBuilder:(context,i){final p=items[i];return Card(color:Colors.white,child:ListTile(
             leading:CircleAvatar(child:Icon(p.icon)),title:Text(p.name),
-            subtitle:Text('@@{p.price.toStringAsFixed(0)} جنيه • @@{p.shop}'),
+            subtitle:Text('${p.price.toStringAsFixed(0)} جنيه • ${p.shop}'),
             trailing:IconButton(icon:const Icon(Icons.delete_outline,color:Colors.red),onPressed:()=>onRemove(i))));})),
         Container(color:Colors.white,padding:const EdgeInsets.all(16),child:Column(children:[
           Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
             const Text('الإجمالي',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17)),
-            Text('@@{total.toStringAsFixed(0)} جنيه',style:const TextStyle(fontWeight:FontWeight.w900,fontSize:20,color:DughryColors.navy))]),
+            Text('${total.toStringAsFixed(0)} جنيه',style:const TextStyle(fontWeight:FontWeight.w900,fontSize:20,color:DughryColors.navy))]),
           const SizedBox(height:10),
           SizedBox(width:double.infinity,child:ElevatedButton(
             style:ElevatedButton.styleFrom(backgroundColor:DughryColors.gold,foregroundColor:DughryColors.navy),
@@ -786,7 +786,7 @@ class CartPage extends StatelessWidget {
               title:const Text('اختار عنوان التوصيل'),
               content:addresses.isEmpty?const Text('أضف عنوانًا من حسابي أولاً.')
               :Column(mainAxisSize:MainAxisSize.min,children:addresses.map((a)=>ListTile(
-                title:Text(a.title),subtitle:Text(a.details),onTap:(){Navigator.pop(dc);onCheckout('@@{a.title} - @@{a.details}');})).toList()),
+                title:Text(a.title),subtitle:Text(a.details),onTap:(){Navigator.pop(dc);onCheckout('${a.title} - ${a.details}');})).toList()),
               actions:[TextButton(onPressed:()=>Navigator.pop(dc),child:const Text('إلغاء'))])),
             child:const Text('تأكيد الطلب التجريبي'))),
           const Text('تجربة محلية فقط - لا يتم تحصيل أموال',style:TextStyle(fontSize:11,color:Colors.black54)),
