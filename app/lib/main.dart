@@ -416,7 +416,7 @@ class HomePage extends StatelessWidget {
                           Expanded(
                             child: FittedBox(
                               fit: BoxFit.contain,
-                              child: Icon(category.icon, color: DughryColors.goldLight, size: 53),
+                              child: _WigglingCategoryIcon(icon: category.icon, key: ValueKey(category.title)),
                             ),
                           ),
                           const SizedBox(height: 5),
@@ -453,6 +453,72 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WigglingCategoryIcon extends StatefulWidget {
+  const _WigglingCategoryIcon({super.key, required this.icon});
+
+  final IconData icon;
+
+  @override
+  State<_WigglingCategoryIcon> createState() => _WigglingCategoryIconState();
+}
+
+class _WigglingCategoryIconState extends State<_WigglingCategoryIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _rotation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat();
+    _rotation = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(begin: 0, end: -0.055)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 12,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: -0.055, end: 0.055)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 18,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 0.055, end: -0.035)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 15,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: -0.035, end: 0)
+            .chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 15,
+      ),
+      TweenSequenceItem(
+        tween: ConstantTween<double>(0),
+        weight: 40,
+      ),
+    ]).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _rotation,
+        child: Icon(widget.icon, color: DughryColors.goldLight, size: 53),
+        builder: (context, child) => Transform.rotate(
+          angle: _rotation.value,
+          child: child,
+        ),
+      );
 }
 
 class _RoundHeaderButton extends StatelessWidget {
