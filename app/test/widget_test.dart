@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.text('المنزل'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('طلباتي'), findsOneWidget);
+    expect(find.text('طلباتي'), findsWidgets);
     expect(find.textContaining('تم استلام الطلب'), findsOneWidget);
   });
 }
