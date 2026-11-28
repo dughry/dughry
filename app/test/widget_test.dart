@@ -31,6 +31,8 @@ void main() {
     expect(find.text('حساب التاجر / المتجر'), findsOneWidget);
     expect(find.text('حساب الفني / مقدم الخدمة'), findsOneWidget);
     expect(find.text('عناويني'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('المنزل'), 220,
+      scrollable: find.descendant(of: find.byType(AccountPage), matching: find.byType(Scrollable)));
     expect(find.text('المنزل'), findsOneWidget);
 
     await tester.tap(find.text('طلباتي'));
@@ -50,6 +52,8 @@ void main() {
 
     await tester.tap(find.text('الأقسام'));
     await tester.pump(const Duration(milliseconds: 200));
+    await tester.scrollUntilVisible(find.text('مطاعم'), 220,
+      scrollable: find.descendant(of: find.byType(CategoriesPage), matching: find.byType(Scrollable)));
     await tester.tap(find.text('مطاعم'));
     await tester.pump(const Duration(milliseconds: 200));
 
